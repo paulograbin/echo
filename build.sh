@@ -25,5 +25,5 @@ fi
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 image="$1"
 
-docker build --tag "$image" "$project_dir"
+docker build --pull --tag "$image" "$project_dir"
 docker push "$image"
