@@ -1,0 +1,16 @@
+# Maven build output
+target/
+dependency-reduced-pom.xml
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.log
