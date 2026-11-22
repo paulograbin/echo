@@ -38,25 +38,31 @@ public class Main {
     }
 
     /**
-     * Real client IP: the first entry of X-Forwarded-For if present (the original
+     * Real client IP: the first entry of X-Forwarded-For if nonblank (the original
      * client when behind a proxy/load balancer), otherwise the direct socket IP.
      */
     private static String clientIp(Context ctx) {
         String xff = ctx.header("X-Forwarded-For");
         if (xff != null && !xff.isBlank()) {
-            return xff.split(",")[0].trim();
+            String first = xff.split(",", 2)[0].trim();
+            if (!first.isBlank()) {
+                return first;
+            }
         }
         return ctx.ip();
     }
 
     /**
-     * Original host: the first entry of X-Forwarded-Host if present (set by a
+     * Original host: the first entry of X-Forwarded-Host if nonblank (set by a
      * proxy/load balancer), otherwise the direct Host header.
      */
     private static String host(Context ctx) {
         String xfh = ctx.header("X-Forwarded-Host");
         if (xfh != null && !xfh.isBlank()) {
-            return xfh.split(",")[0].trim();
+            String first = xfh.split(",", 2)[0].trim();
+            if (!first.isBlank()) {
+                return first;
+            }
         }
         return ctx.host();
     }
