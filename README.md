@@ -5,9 +5,27 @@ path/method and returns the full request details and headers as JSON.
 
 ## Build
 
+Requires JDK 27 and Maven.
+
 ```bash
 mvn package
 ```
+
+## Build and push a Docker image
+
+With Docker running, log in to your target registry and pass the image name to
+`build.sh`:
+
+```bash
+docker login ghcr.io
+./build.sh ghcr.io/paulograbin/echo:latest
+```
+
+Replace the example with your repository and tag. The script compiles the app
+inside Docker, then pushes the image only after a successful build. No local JDK
+or Maven installation is needed. It works from any working directory and builds
+for Docker's default platform; set `DOCKER_DEFAULT_PLATFORM=linux/amd64` when
+targeting an x86 server from an ARM machine.
 
 ## Run
 
