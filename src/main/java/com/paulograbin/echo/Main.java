@@ -95,7 +95,9 @@ public class Main {
     private static int resolvePort(String[] args) {
         if (args.length > 0) {
             try {
-                return Integer.parseInt(args[0]);
+                int portArgument = Integer.parseInt(args[0]);
+                log.info("Setting port {} from parameter", portArgument);
+                return portArgument;
             } catch (NumberFormatException ignored) {
                 // fall through to env / default
             }
@@ -103,11 +105,15 @@ public class Main {
         String env = System.getenv("PORT");
         if (env != null) {
             try {
-                return Integer.parseInt(env);
+                int portEnvironment = Integer.parseInt(env);
+                log.info("Setting port {} from environment variable", portEnvironment);
+                return portEnvironment;
             } catch (NumberFormatException ignored) {
                 // fall through to default
             }
         }
+
+        log.info("Setting default port 7000");
         return 7000;
     }
 }
