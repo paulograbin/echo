@@ -6,8 +6,15 @@ import io.javalin.http.HandlerType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 public class Main {
 
@@ -15,6 +22,8 @@ public class Main {
 
     static void main(String[] args) {
         int port = resolvePort(args);
+
+        System.out.println("Running in Docker: " + isRunningInDocker());
 
         Javalin.create(config -> {
             // One log line per request, written once the request completes.
@@ -36,6 +45,7 @@ public class Main {
 
         System.out.println("echo listening on http://localhost:" + port);
     }
+
 
     /**
      * Real client IP: the first entry of X-Forwarded-For if nonblank (the original
@@ -90,6 +100,27 @@ public class Main {
 
     private static Map<String, Object> mapOf(Map<String, String> in) {
         return new LinkedHashMap<>(in);
+    }
+
+    /**
+     * Best-effort detection of whether we're running inside a Docker container.
+     * Checks for the /.dockerenv marker file, then for docker/container references
+     * in /proc/1/cgroup. Neither is guaranteed across all runtimes (e.g. cgroup v2
+     * or non-Docker container engines), so treat this as a heuristic.
+     */
+    private static boolean isRunningInDocker() {
+        if (Files.exists(Paths.get("/.dockerenv"))) {
+            return true;
+        }
+        Path cgroup = Paths.get("/proc/1/cgroup");
+        if (Files.isReadable(cgroup)) {
+            try (Stream<String> lines = Files.lines(cgroup)) {
+                return lines.anyMatch(line -> line.contains("docker") || line.contains("containerd"));
+            } catch (IOException ignored) {
+                // fall through to false
+            }
+        }
+        return false;
     }
 
     private static int resolvePort(String[] args) {
